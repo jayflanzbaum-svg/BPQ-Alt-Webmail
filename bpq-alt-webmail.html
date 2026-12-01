@@ -5702,6 +5702,41 @@ function tryHashAction(attempt){
 }
 window.addEventListener('load', function(){ tryHashAction(0); });
 window.addEventListener('hashchange', function(){ tryHashAction(0); });
+// Compose requests from BPQ-Dashboard (http://127.0.0.1:5999) when the two
+// pages run as separate windows side by side: the dashboard can't reach this
+// window with a link, so it queues the request on its server and we poll for
+// it, then reuse the #compose? path above. Only when this page is opened on
+// the node machine itself (127.0.0.1 / localhost). Every 2 s while the
+// dashboard answers, every 30 s while it doesn't (not running / not installed).
+// Override the dashboard address with localStorage 'bpq_dashboard_url'
+// ('off' disables it).
+(function dashboardComposeRelay(){
+  const host = location.hostname;
+  if (host !== '127.0.0.1' && host !== 'localhost') return;
+  let base = 'http://127.0.0.1:5999';
+  try { base = localStorage.getItem('bpq_dashboard_url') || base; } catch(e) {}
+  if (base === 'off') return;
+  let failing = false;
+  async function poll(){
+    try {
+      const r = await fetch(base + '/api/webmail-compose', {cache: 'no-store'});
+      const req = await r.json();
+      if (failing) console.info('Dashboard compose relay: dashboard reachable again');
+      failing = false;
+      if (req && req.id && req.to) {
+        const p = new URLSearchParams({to: req.to, subject: req.subject || '',
+                                       body: req.body || '', type: req.type || ''});
+        location.hash = '#compose?' + p.toString();
+        try { window.focus(); } catch(e) {}
+      }
+    } catch(e) {
+      if (!failing) console.info('Dashboard compose relay: dashboard not reachable at ' + base + ', retrying every 30 s');
+      failing = true;
+    }
+    setTimeout(poll, failing ? 30000 : 2000);
+  }
+  setTimeout(poll, 1500);
+})();
 function doForward(){
   const msg=allMsgs.find(m=>m.num===activeNum); if(!msg)return;
   const sig = CFG.signature || `73 de ${CFG.callsign||'N4SFL'}`;
