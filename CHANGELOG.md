@@ -1,5 +1,16 @@
 # Changelog
 
+## v1.9.3 — 2026-12-14
+
+Next and Prev now stay inside the list you are looking at.
+
+### Fixed
+- **Next / Prev jumped outside the folder and left empty rows.** They asked BPQ for its own
+  "next message", which follows the node's whole message order. Clicking Next past the end
+  of My Received added half-empty `(next)` rows with no sender, so Reply had nothing to
+  reply to and Prev could not get back. They now step through the displayed list (current
+  folder, filter and sort order) and say "Last message" / "First message" at the ends.
+
 ## v1.9.2 — 2026-12-13
 
 Mail addressed to SYSOP (and to your other callsigns) now shows in My Received. Thanks to

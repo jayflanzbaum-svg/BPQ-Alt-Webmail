@@ -940,7 +940,7 @@ body.ham-light .setup-go { color: #fff; }
 <!-- TOPBAR -->
 <div class="topbar">
   <div class="ham-pagehead sm"><span class="ham-pagehead-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6.5L21 7"/></svg></span>
-    <div class="ham-pagehead-text"><div class="ham-pagehead-title">N4SFL-8</div><div class="ham-pagehead-sub">BPQ Alt Webmail &middot; <span>v1.9.2</span></div></div></div>
+    <div class="ham-pagehead-text"><div class="ham-pagehead-title">N4SFL-8</div><div class="ham-pagehead-sub">BPQ Alt Webmail &middot; <span>v1.9.3</span></div></div></div>
   <div class="top-call" id="top-call">—</div>
   <span class="top-node" id="top-node">—</span>
   <div class="tspc"></div>
@@ -1011,7 +1011,7 @@ body.ham-light .setup-go { color: #fff; }
     </div>
 
     <div class="sidebar-footer">
-      <div id="si-ver">v1.9.2</div>
+      <div id="si-ver">v1.9.3</div>
       <div>Node <span id="si-node">—</span></div>
       <div>User <span id="si-user">—</span></div>
       <div style="display:none">Msgs: <span id="si-count">—</span></div>
@@ -4360,7 +4360,7 @@ function toggleSettings() {
     // Info row: version, callsign, status
     const info = document.createElement('div');
     info.className = 'm-cfg-info';
-    info.innerHTML = '<span>v1.9.2</span>' +
+    info.innerHTML = '<span>v1.9.3</span>' +
       '<span style="color:var(--accent);background:var(--accent-bg);border:1px solid var(--accent-border);padding:2px 7px;border-radius:4px">' + (callEl ? callEl.textContent : '—') + '</span>' +
       '<span id="m-status-pill" class="' + (statusPill ? statusPill.className : '') + '">' + (statusPill ? statusPill.textContent : '') + '</span>';
 
@@ -5838,20 +5838,23 @@ async function doReject(field, value) {
 // ═══════════════════════════════════════════════════
 //  NAVIGATION
 // ═══════════════════════════════════════════════════
-async function doNext() {
-  try {
-    const html=await bpqGet(nextUrl()); const body=parseBody(html);
-    const n=html.match(/Message\s+(\d+)/i);
-    if(n){ if(!allMsgs.find(m=>m.num===n[1])) allMsgs.unshift({num:n[1],date:'—',type:'—',size:'—',to:'—',via:'',from:'—',subject:'(next)',body}); openMsg(n[1]); }
-  } catch(e){ toast('Navigation error','err'); }
+// Next/Prev walk the list the user is looking at (current folder, filter and
+// sort). They used to ask BPQ for its "next message", which follows BPQ's
+// own all-folder order: it jumped to mail outside this folder, ran past the
+// end of the list, and added half-empty "(next)" rows with no sender, so
+// Reply had nothing to reply to and Prev could not get back.
+function stepMsg(dir) {
+  const list = getFiltered();
+  if (!list.length) return;
+  const i = list.findIndex(m => m.num === activeNum);
+  const j = i < 0 ? 0 : i + dir;
+  if (j < 0 || j >= list.length) { toast(dir > 0 ? 'Last message' : 'First message', 'info'); return; }
+  openMsg(list[j].num);
+  const row = document.querySelector(`[data-num="${list[j].num}"]`);
+  if (row && row.scrollIntoView) row.scrollIntoView({block:'nearest'});
 }
-async function doPrev() {
-  try {
-    const html=await bpqGet(prevUrl()); const body=parseBody(html);
-    const n=html.match(/Message\s+(\d+)/i);
-    if(n){ if(!allMsgs.find(m=>m.num===n[1])) allMsgs.unshift({num:n[1],date:'—',type:'—',size:'—',to:'—',via:'',from:'—',subject:'(prev)',body}); openMsg(n[1]); }
-  } catch(e){ toast('Navigation error','err'); }
-}
+function doNext() { stepMsg(1); }
+function doPrev() { stepMsg(-1); }
 
 // ═══════════════════════════════════════════════════
 //  COMPOSE / REPLY / SEND / DOWNLOAD

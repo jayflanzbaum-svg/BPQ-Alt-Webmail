@@ -1,9 +1,10 @@
 ---
-updated: 2026-12-13
-summary: Single-file HTML webmail client for BPQ32/LinBPQ packet-radio BBS nodes — v1.9.2 released 2026-12-13 (SYSOP mail and "Also my calls" in My Received, on top of v1.9.1's RMS-gateway fix).
+updated: 2026-12-14
+summary: Single-file HTML webmail client for BPQ32/LinBPQ packet-radio BBS nodes — v1.9.3 released 2026-12-14 (Next/Prev fix, on top of v1.9.2's SYSOP mail and "Also my calls").
 ---
 
 ## Recent work
+- 2026-12-14: **Released v1.9.3: Next/Prev stay in the displayed list.** `doNext`/`doPrev` used BPQ's `WMNext`/`WMPrev`, which follow the node's whole order, ran past the end and inserted `(next)` ghost rows with no sender (Reply then had no recipient, Prev did not work). Now `stepMsg()` walks `getFiltered()`. Confirmed on the node by Jason. Replies are sent as the BBS login (EMSave has no From field), so mail to N8FLA is answered as N4SFL unless the BBS Callsign setting is N8FLA.
 - 2026-12-13: **Released v1.9.2: SYSOP mail in My Received** — AE7GE's report. BPQ's `WMtoMe` only lists mail to your own call, so `addSysopMail()` also reads `WMALL` and merges personal mail to SYSOP (deduped, failures logged). New Settings box "Also my calls" (`bpq_also_calls`, per browser, empty by default) adds other callsigns, e.g. N8FLA; `mineCalls()`/`toMeAny()` drive both the filter and the merge. Also ships the Ham-Design theme CSS block. Deployed to the node (old copy kept as `bpq-alt-webmail.pre-sysop-20261213.html`); confirmed live by Jason with test message #6030. The node page is served from `%AppData%\BPQ32\HTML\`, a separate copy from this repo.
 - 2026-10-24: **Released v1.9.1: RMS-gateway mail fix** — Chris's groups.io report on v1.9.0. The list parser only knew the `SMTP:` sender column, so an `RMS:` row made the first subject word the sender and dropped it from the subject. `INET_PREFIX`/`inetAddr()` now cover both prefixes, and `gatewayFrom()` turns the `SMTP:user@domain` header into `RMS:user@domain` when the list row or the `[End of Message #n from RMS:]` footer says it came through Winlink, so the From line and the reply To use `RMS:`. Verified on a synthetic row/body in the browser pane, not on the live node.
 - 2026-09-28: **Released v1.9.0** — merged `experimental/absync-favorites` to `main` (fast-forward), CHANGELOG entry with a Limitations section, tagged, GitHub Release published, and the node's `bpq-alt-webmail.html` (was v1.8.0) replaced. The bold-mode and collapsible-template-row work from the other session shipped with it.
