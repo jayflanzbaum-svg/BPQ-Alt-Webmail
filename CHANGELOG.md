@@ -1,5 +1,22 @@
 # Changelog
 
+## v1.9.2 — 2026-12-13
+
+Mail addressed to SYSOP (and to your other callsigns) now shows in My Received. Thanks to
+Chris AE7GE for the report.
+
+### Fixed
+- **SYSOP mail never appeared.** BPQ's "to me" list only returns mail addressed to your own
+  call, so personal messages to `SYSOP` were missing even though the BBS lists them. My
+  Received now also reads the full message list and merges in personal mail addressed to
+  `SYSOP`. BPQ still decides what each login may read. (credit: Chris AE7GE)
+
+### Added
+- **"Also my calls" setting.** A comma-separated list of your other callsigns (for example
+  a personal call alongside a node call). Personal mail addressed to any of them is shown in
+  My Received. Stored in the browser, empty by default.
+- Shared Ham-Design theme styles (look and feel only).
+
 ## v1.9.1 — 2026-10-24
 
 A fix for mail that comes in through the Winlink (RMS) gateway. Thanks to Chris AE7GE for
